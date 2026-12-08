@@ -1,4 +1,4 @@
-type Level = "easy" | "medium" | "hard";
+export type Level = "easy" | "medium" | "hard";
 
 type Interval = [min: number, max: number];
 

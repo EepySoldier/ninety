@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+
+  --color-ink: #1a1a1a;
+  --color-cream: #fff8e7;
+  --color-sun: #ffd23f;
+  --color-muted: #5f5a4e;
+
+  --shadow-card: 6px 6px 0 #1a1a1a;
+  --shadow-press: 4px 4px 0 #1a1a1a;
+  --shadow-pressed: 2px 2px 0 #1a1a1a;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
