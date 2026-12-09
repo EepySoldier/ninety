@@ -11,7 +11,7 @@ type Question = {
   intervals: Intervals;
 };
 
-const questions: Question[] = [
+export const questions: Question[] = [
   {
     text: "How tall is the Burj Khalifa in Dubai?",
     answer: 828,

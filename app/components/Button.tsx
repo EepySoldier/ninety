@@ -4,7 +4,7 @@ const variants = {
   pill: "rounded-full border-2 border-ink text-[15px] font-semibold",
   icon: "grid size-12 place-items-center rounded-full border-2 border-ink bg-white",
   primary:
-    "h-[60px] w-full rounded-2xl border-[3px] border-ink bg-sun text-xl font-bold shadow-press transition-[transform,box-shadow] active:translate-x-0.5 active:translate-y-0.5 active:shadow-pressed",
+    "h-[60px] w-full rounded-2xl border-[3px] border-ink bg-sun text-xl font-bold shadow-press transition-[transform,box-shadow] active:translate-x-0.5 active:translate-y-0.5 active:shadow-pressed disabled:opacity-50",
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {

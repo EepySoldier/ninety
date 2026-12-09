@@ -1,28 +1,29 @@
-import { type Level } from "../questions";
+import { MAXQUESTIONS } from "../constants";
+import type { Level } from "../questions";
 import { Button } from "./Button";
 
 const LEVELS: readonly Level[] = ["easy", "medium", "hard"];
 
-const MAXQUESTIONS = 5;
-
 type QuestionCardProps = {
   question: { text: string; answerUnit: string };
   currentQuestion: number;
-  onQuestionChange: (question: number) => void;
   level: (typeof LEVELS)[number];
   onLevelChange: (level: Level) => void;
   answer: number | null;
   onAnswerChange: (answer: number | null) => void;
+  onSubmit: () => void;
+  submitting: boolean;
 };
 
 export default function QuestionCard({
   question,
   currentQuestion,
-  onQuestionChange,
   level,
   onLevelChange,
   answer,
   onAnswerChange,
+  onSubmit,
+  submitting,
 }: QuestionCardProps) {
   return (
     <section className="flex flex-col gap-6 rounded-3xl border-[3px] border-ink bg-white p-6 shadow-card sm:p-10">
@@ -101,10 +102,7 @@ export default function QuestionCard({
         </div>
       </div>
 
-      <Button
-        variant="primary"
-        onClick={() => onQuestionChange(Math.min(currentQuestion + 1, MAXQUESTIONS))}
-      >
+      <Button variant="primary" onClick={onSubmit} disabled={answer === null || submitting}>
         Lock it in
       </Button>
     </section>
