@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/*noinspection CssUnresolvedCustomProperty*/
 @theme inline {
   --font-sans: var(--font-bricolage), system-ui, sans-serif;
 
