@@ -31,6 +31,7 @@ export default function QuestionCard({
         aria-label="Question progress"
         aria-valuemin={1}
         aria-valuenow={currentQuestion}
+        aria-valuetext={`Question ${currentQuestion} of ${MAXQUESTIONS}`}
         aria-valuemax={MAXQUESTIONS}
         className="flex items-center gap-3.5"
       >
@@ -56,11 +57,12 @@ export default function QuestionCard({
         <p className="mt-3 leading-snug text-muted">Take a guess.</p>
       </div>
 
-      <div className="flex gap-2">
+      <div role="group" aria-label="Difficulty" className="flex gap-2">
         {LEVELS.map((l) => (
           <Button
             key={l}
             active={l === level}
+            aria-pressed={l === level}
             //setLevel
             onClick={() => onLevelChange(l)}
             className="h-11 flex-1 capitalize"
@@ -76,6 +78,8 @@ export default function QuestionCard({
         </label>
         <div className="mt-2 flex items-center gap-3 rounded-2xl border-[3px] border-ink bg-white py-2.5 pr-3 pl-5">
           <input
+            id="answer"
+            aria-describedby="answer-unit"
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -88,7 +92,10 @@ export default function QuestionCard({
             }}
             className="min-w-0 flex-1 bg-transparent text-[40px] font-extrabold outline-none placeholder:text-ink/45"
           />
-          <span className="rounded-full border-2 border-ink bg-cream px-4 py-1.5 text-[15px] font-semibold">
+          <span
+            id="answer-unit"
+            className="rounded-full border-2 border-ink bg-cream px-4 py-1.5 text-[15px] font-semibold"
+          >
             {question.answerUnit}
           </span>
         </div>
