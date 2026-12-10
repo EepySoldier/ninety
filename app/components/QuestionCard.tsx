@@ -1,6 +1,8 @@
+import type { AnswerResult } from "../actions";
 import { MAXQUESTIONS } from "../constants";
 import type { Level } from "../questions";
 import { Button } from "./Button";
+import RangeBar from "./RangeBar";
 
 const LEVELS: readonly Level[] = ["easy", "medium", "hard"];
 
@@ -9,10 +11,13 @@ type QuestionCardProps = {
   currentQuestion: number;
   level: (typeof LEVELS)[number];
   onLevelChange: (level: Level) => void;
-  answer: number | null;
-  onAnswerChange: (answer: number | null) => void;
+  guess: number | null;
+  onGuessChange: (guess: number | null) => void;
   onSubmit: () => void;
   submitting: boolean;
+  result: AnswerResult | null;
+  onNext: () => void;
+  isLast: boolean;
 };
 
 export default function QuestionCard({
@@ -20,10 +25,13 @@ export default function QuestionCard({
   currentQuestion,
   level,
   onLevelChange,
-  answer,
-  onAnswerChange,
+  guess,
+  onGuessChange,
   onSubmit,
   submitting,
+  result,
+  onNext,
+  isLast,
 }: QuestionCardProps) {
   return (
     <section className="flex flex-col gap-6 rounded-3xl border-[3px] border-ink bg-white p-6 shadow-card sm:p-10">
@@ -55,20 +63,30 @@ export default function QuestionCard({
         <h1 className="text-[32px] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[44px]">
           {question.text}
         </h1>
-        <p className="mt-3 leading-snug text-muted">Take a guess.</p>
+        <p role="status" className="mt-3 leading-snug text-muted">
+          {result ? (
+            <>
+              <strong className="text-ink">{result.correct ? "Got it!" : "Not quite."}</strong> The
+              answer is {result.answer}.
+            </>
+          ) : (
+            "Take a guess."
+          )}
+        </p>
       </div>
 
       <div role="group" aria-label="Difficulty" className="flex gap-2">
-        {LEVELS.map((l) => (
+        {LEVELS.map((option) => (
           <Button
-            key={l}
-            active={l === level}
-            aria-pressed={l === level}
+            key={option}
+            active={option === level}
+            aria-pressed={option === level}
             //setLevel
-            onClick={() => onLevelChange(l)}
+            onClick={() => onLevelChange(option)}
+            disabled={result !== null}
             className="h-11 flex-1 capitalize"
           >
-            {l}
+            {option}
           </Button>
         ))}
       </div>
@@ -85,11 +103,12 @@ export default function QuestionCard({
             inputMode="numeric"
             pattern="[0-9]*"
             autoComplete="off"
-            value={answer ?? ""}
+            readOnly={result !== null}
+            value={guess ?? ""}
             onChange={(e) => {
               const digits = e.target.value.replace(/\D/g, "");
-              //setAnswer
-              onAnswerChange(digits === "" ? null : Number(digits));
+              //setGuess
+              onGuessChange(digits === "" ? null : Number(digits));
             }}
             className="min-w-0 flex-1 bg-transparent text-[40px] font-extrabold outline-none placeholder:text-ink/45"
           />
@@ -102,9 +121,30 @@ export default function QuestionCard({
         </div>
       </div>
 
-      <Button variant="primary" onClick={onSubmit} disabled={answer === null || submitting}>
-        Lock it in
-      </Button>
+      {result && guess !== null && (
+        <div>
+          <RangeBar interval={result.interval} answer={result.answer} guess={guess} />
+          <p className="text-sm text-muted">
+            <span className="capitalize">{level}</span> range: {result.interval[0]}–
+            {result.interval[1]}
+          </p>
+        </div>
+      )}
+
+      {result ? (
+        <Button key="next" variant="primary" onClick={onNext} autoFocus>
+          {isLast ? "See results" : "Next question"}
+        </Button>
+      ) : (
+        <Button
+          key="lock"
+          variant="primary"
+          onClick={onSubmit}
+          disabled={guess === null || submitting}
+        >
+          Lock it in
+        </Button>
+      )}
     </section>
   );
 }

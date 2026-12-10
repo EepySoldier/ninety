@@ -1,6 +1,6 @@
 "use client";
 
-import { submitAnswer } from "@/app/actions";
+import { submitAnswer, type AnswerResult } from "@/app/actions";
 import type { Level } from "@/app/questions";
 import { useState, useTransition } from "react";
 import QuestionCard from "./QuestionCard";
@@ -10,8 +10,9 @@ export type PublicQuestion = { id: number; text: string; answerUnit: string };
 export default function Game({ questions }: { questions: PublicQuestion[] }) {
   const [index, setIndex] = useState(0);
   const [level, setLevel] = useState<Level>("medium");
-  const [answer, setAnswer] = useState<number | null>(null);
+  const [guess, setGuess] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  const [result, setResult] = useState<AnswerResult | null>(null);
   const [submitting, startTransition] = useTransition();
 
   if (index >= questions.length) {
@@ -30,13 +31,18 @@ export default function Game({ questions }: { questions: PublicQuestion[] }) {
   const question = questions[index];
 
   function handleSubmit() {
-    if (answer === null) return;
+    if (guess === null) return;
     startTransition(async () => {
-      const correct = await submitAnswer(question.id, level, answer);
-      if (correct) setScore((s) => s + 1);
-      setIndex((i) => i + 1);
-      setAnswer(null);
+      const outcome = await submitAnswer(question.id, level, guess);
+      if (outcome.correct) setScore((prev) => prev + 1);
+      setResult(outcome);
     });
+  }
+
+  function handleNext() {
+    setResult(null);
+    setGuess(null);
+    setIndex((i) => i + 1);
   }
 
   return (
@@ -45,10 +51,13 @@ export default function Game({ questions }: { questions: PublicQuestion[] }) {
       currentQuestion={index + 1}
       level={level}
       onLevelChange={setLevel}
-      answer={answer}
-      onAnswerChange={setAnswer}
+      guess={guess}
+      onGuessChange={setGuess}
       onSubmit={handleSubmit}
       submitting={submitting}
+      result={result}
+      onNext={handleNext}
+      isLast={index + 1 >= questions.length}
     />
   );
 }
